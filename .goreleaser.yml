@@ -1,0 +1,36 @@
+version: 2
+
+project_name: sidetsamme
+
+builds:
+  - id: sidetsamme
+    main: ./
+    binary: sidetsamme
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+dockers_v2:
+  - id: docker-sidetsamme
+    ids: [sidetsamme]
+    images:
+      - ghcr.io/inful/sidetsamme
+    tags:
+      - "{{ .Tag }}"
+    dockerfile: Dockerfile
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: inful
+    name: sidetsamme
