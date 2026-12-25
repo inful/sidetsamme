@@ -94,32 +94,44 @@ One page. Mobile-first, because the scorekeeper may be holding a phone.
 ```
 ┌───────────────────────────────────────────────┐
 │ Sidetsamme                    [Undo] [New game]│
-│                                                │
-│ Players   Ingrid ×   Birte ×   Mads ×           │
-│           [ + add player…                  ]   │
-├───────────────────────────────────────────────┤
-│ Round 1      Ingrid    Birte     Mads          │  ← sticky header
-│               ┌───┐     ┌───┐     ┌───┐        │
-│               │ 0 │     │ 0 │     │ 0 │        │  ← tap a cell = +1
-│               └───┘     └───┘     └───┘        │
-│ Round 2      ┌───┐     ┌───┐     ┌───┐        │
-│              │ 2 │     │ 0 │     │ 1 │        │
-│              └───┘     └───┘     └───┘        │
-│                                                │
-│ [ + Next round ]                               │
-├───────────────────────────────────────────────┤
-│ Total         12         5        3           │  ← sticky footer
+│ [Add a player            ] [Add]               │
+│ Round 3                                      │
+│ ┌───────────────────────────────────────────┐ │
+│ │ Player      │ R1   │ R2   │ R3 ←          │ │
+│ │ Ingrid  2  ×│  2   │      │    [ ]         │ │
+│ │ Birte   2  ×│  2   │      │    [ ]         │ │
+│ │ Mads    2  ×│  2   │      │    [ ]         │ │
+│ │ …                                          │ │
+│ └───────────────────────────────────────────┘ │
+│ [Next round]                                  │
+│ Tap a box for +1. Hold a box to clear it. …   │
 └───────────────────────────────────────────────┘
 ```
 
-- **Players.** Names are added, renamed (click the name) and removed (×).
-  Removing a player who has points asks for confirmation first.
-- **Round rows.** One row per sentence. *Next round* adds a row; the rows
-  above stay editable, so a miscount can be corrected at any time.
+**The sheet is the roster: one row per player, one column per round.**
+The player column is pinned to the left, the round being scored is pinned
+to the right, and the round is named above the table.
+
+That shape is not a preference; it is what the measurements forced. Nine
+players at a 44 px tap target need 396 px of columns, and a 375 px phone
+has 341 px after the page's padding — so a grid with the players as
+columns cannot show every player on a phone at a size a fingertip can
+hit, at any width. The transposed sheet shows all nine without a sideways
+scroll, and a sideways swipe over cells risks awarding a point by
+accident, because the swipe ends on a different cell.
+
+- **Players.** Each row carries the player's name (click it to rename),
+  their total, and a quiet × to take them off. Removing a player who has
+  points asks for confirmation first.
+- **Rounds.** One column per round, labelled R1, R2, … The round being
+  scored is highlighted and pinned to the right edge, so it is always in
+  view however many rounds have been played.
 - **Cells.** Tapping a cell adds one point to that player in that round.
   Tapping again adds another. Long-pressing a cell clears it to zero.
-- **Totals.** Sticky footer, always visible, updated as points are tapped.
+- **Totals.** In the player column, so they are always in view.
 - **Undo.** Reverses the last change of any kind.
+- **Adding a player.** One line above the table; the new player appears
+  as a new row.
 
 ### The rules the app does *not* enforce
 

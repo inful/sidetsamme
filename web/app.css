@@ -10,7 +10,9 @@
   --warning: #b45309;
 }
 
-@media (pointer: coarse) {
+/* A touch laptop has a mouse as its primary pointer and a finger on the
+   screen, so the primary pointer is not enough to ask about. */
+@media (any-pointer: coarse) {
   :root {
     --target-size: 44px;
   }
@@ -76,6 +78,12 @@ button:active {
   scale: 0.97;
 }
 
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid CanvasText;
   outline-offset: 3px;
@@ -97,6 +105,8 @@ header {
   gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
+  /* The header sits over the sheet, not across the whole window. */
+  max-inline-size: min(100%, 32rem);
 }
 
 header div {
@@ -118,12 +128,11 @@ header div {
   display: none;
 }
 
-/* The roster */
+/* The roster: the form that adds a player. The players themselves are
+   rows of the sheet. */
 
 #players {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   align-items: center;
   margin: 0.75rem 0;
 }
@@ -133,50 +142,35 @@ header div {
   gap: 0.5rem;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.25rem 0.125rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+#player-name {
+  inline-size: 8rem;
 }
 
-.chip button {
-  min-inline-size: 0;
-  min-block-size: 0;
-  padding: 0.25rem 0.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  line-height: 1;
-}
+/* Which round is being scored */
 
-.chip button:hover {
-  background: var(--raise);
-}
-
-.chip-name {
-  padding-inline: 0;
+#current-round {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
-/* The score table */
+/* The score table.
+   One row per player, one column per round. The player stays put on the
+   left and the round being scored is pinned to the right, so a phone
+   never has to scroll to reach a player. */
 
 .table-wrap {
   overflow: auto;
-  max-inline-size: 100%;
-  /* Bounded so the sticky header and the sticky totals are both on
-     screen while the rounds scroll. */
-  max-block-size: min(70vh, 40rem);
-  container-type: inline-size;
+  max-inline-size: min(100%, 32rem);
+  max-block-size: min(75vh, 40rem);
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
 
 table {
-  /* The columns are sized by the content, so a table with many players
-     is wider than the wrapper and scrolls sideways. */
+  /* The table is as wide as its columns need it to be, and never wider
+     than the wrapper; the surplus goes to the columns, so a table with
+     few rounds fills the width and one with many rounds scrolls. */
   width: max-content;
   min-inline-size: 100%;
   table-layout: fixed;
@@ -191,51 +185,106 @@ td {
 }
 
 thead th {
-  inline-size: 3.5rem;
-}
-
-thead th:first-child {
-  inline-size: 6rem;
-}
-
-thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
+  inline-size: 3.25rem;
   background: Canvas;
   border-block-end: 1px solid var(--line);
   font-weight: 600;
   white-space: nowrap;
 }
 
+/* The corner: the player column's head, pinned left and top. */
+
 thead th:first-child {
   inset-inline-start: 0;
-  z-index: 3;
+  z-index: 4;
+  inline-size: 8rem;
+  padding-inline: 0.5rem;
+  text-align: start;
+  color: color-mix(in oklab, CanvasText 70%, Canvas);
 }
+
+/* The player column: pinned to the left. */
 
 tbody th {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: Canvas;
-  border-inline-end: 1px solid var(--line);
+  inline-size: 8rem;
   padding-inline: 0.5rem;
   text-align: start;
-  font-weight: 500;
+  background: Canvas;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
   white-space: nowrap;
 }
 
-tfoot td {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  background: Canvas;
-  border-block-start: 1px solid var(--line);
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  inline-size: 100%;
+}
+
+.player-name {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.player-total {
   font-weight: 700;
 }
 
+.player-remove {
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin-inline-start: auto;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.player-remove:hover {
+  background: var(--raise);
+  opacity: 1;
+}
+
 tbody td {
+  /* The cell's 44 px tap target sets the row's height; the padding
+     around it is what there is room for. */
+  padding: 0.125rem 0.25rem;
   border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+}
+
+/* The round being scored: pinned to the right edge. */
+
+thead th:last-child,
+tbody td:last-child {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-inline-start: 1px solid var(--line);
+}
+
+thead th:last-child {
+  z-index: 3;
+}
+
+thead th.current {
+  background: var(--raise);
 }
 
 /* A point cell */
@@ -243,6 +292,8 @@ tbody td {
 .cell {
   display: block;
   inline-size: 100%;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 0.375rem;

@@ -167,6 +167,48 @@ test("loadState backs up a game in the wrong shape", () => {
   assert.equal(store.get(BACKUP_KEY), '{"version":99}');
 });
 
+test("loadState says the game was lost when the backup write fails", () => {
+  const storage = {
+    getItem: () => "{not json",
+    setItem: (key) => {
+      if (key === BACKUP_KEY) throw new Error("denied");
+    },
+    removeItem: () => {},
+  };
+  const { state, warning } = loadState(storage);
+  assert.deepEqual(state, createState());
+  assert.match(warning, /could not be read/i);
+  assert.doesNotMatch(warning, /kept under/);
+});
+
+test("loadState rejects a game whose points are not numbers", () => {
+  const store = new Map([
+    [STORAGE_KEY, JSON.stringify({ version: 1, players: [{ id: "p1", name: "Ingrid" }], rounds: [{ p1: "3" }], nextId: 2 })],
+  ]);
+  const storage = {
+    getItem: (k) => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
+  };
+  const { state, warning } = loadState(storage);
+  assert.deepEqual(state, createState());
+  assert.match(warning, /could not be read/i);
+});
+
+test("loadState rejects a game with two players under the same id", () => {
+  const store = new Map([
+    [STORAGE_KEY, JSON.stringify({ version: 1, players: [{ id: "p1", name: "Ingrid" }, { id: "p1", name: "Birte" }], rounds: [{}], nextId: 3 })],
+  ]);
+  const storage = {
+    getItem: (k) => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
+  };
+  const { state, warning } = loadState(storage);
+  assert.deepEqual(state, createState());
+  assert.match(warning, /could not be read/i);
+});
+
 test("saveState reports whether the write worked", () => {
   const store = new Map();
   const storage = {

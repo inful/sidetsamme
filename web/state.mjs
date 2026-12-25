@@ -7,7 +7,7 @@ export const STORAGE_KEY = "sidetsamme.v1";
 export const BACKUP_KEY = "sidetsamme.v1.broken";
 export const MAX_HISTORY = 50;
 
-const STORAGE_UNAVAILABLE =
+export const STORAGE_UNAVAILABLE =
   "This browser is not saving your game, so it will be lost if you reload the page.";
 
 export function createState() {
@@ -143,11 +143,17 @@ function hasPlayer(state, id) {
 }
 
 function unreadable(storage, raw) {
+  let kept = true;
   try {
     storage.setItem(BACKUP_KEY, raw);
   } catch {
-    // The browser refuses to store anything; the warning still tells the
-    // reader what happened.
+    kept = false;
+  }
+  if (!kept) {
+    return (
+      "The saved game could not be read, and it could not be kept either, " +
+      "so it is lost."
+    );
   }
   return (
     "The saved game could not be read, so a new one was started. " +
@@ -168,9 +174,18 @@ function isState(value) {
         typeof player.id === "string" &&
         typeof player.name === "string",
     ) &&
+    new Set(value.players.map((player) => player.id)).size ===
+      value.players.length &&
     Array.isArray(value.rounds) &&
+    value.rounds.length > 0 &&
     value.rounds.every(
-      (round) => round !== null && typeof round === "object" && !Array.isArray(round),
+      (round) =>
+        round !== null &&
+        typeof round === "object" &&
+        !Array.isArray(round) &&
+        Object.values(round).every(
+          (points) => typeof points === "number" && Number.isFinite(points),
+        ),
     ) &&
     typeof value.nextId === "number"
   );

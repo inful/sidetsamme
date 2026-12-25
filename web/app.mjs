@@ -1,23 +1,20 @@
 import {
   addPlayer, addRound, addPoint, clearCell, commit, createHistory,
   loadState, newGame, removePlayer, renamePlayer, saveState, totals, undo,
+  STORAGE_UNAVAILABLE,
 } from "./state.mjs";
 
 const $ = (id) => document.getElementById(id);
 
-const playersEl = $("players");
 const playerForm = $("player-form");
 const playerName = $("player-name");
-const playerHeader = $("player-header");
+const roundHeader = $("round-header");
 const roundsEl = $("rounds");
-const totalsEl = $("totals");
+const currentRoundEl = $("current-round");
 const bannerEl = $("banner");
 const undoButton = $("undo");
 const newGameButton = $("new-game");
 const nextRoundButton = $("next-round");
-
-const STORAGE_WARNING =
-  "This browser is not saving your game, so it will be lost if you reload the page.";
 
 const LONG_PRESS_MS = 600;
 const LONG_PRESS_SLOP_PX = 10;
@@ -33,30 +30,63 @@ emptyNote.textContent = "Add the players above to start.";
 document.querySelector(".table-wrap").before(emptyNote);
 
 // --- rendering -----------------------------------------------------------
+//
+// The sheet is the roster: every player is a row, with their name, their
+// total and a way to take them off. One row per player and one column per
+// round, with the round being scored pinned to the right, so a phone
+// never has to scroll sideways to reach a player.
 
 function render() {
   const state = history.state;
-  renderPlayers(state);
   renderTable(state);
-  renderTotals(state);
+  currentRoundEl.textContent = `Round ${state.rounds.length}`;
   emptyNote.hidden = state.players.length > 0;
   undoButton.disabled = history.past.length === 0;
 }
 
-function renderPlayers(state) {
-  for (const chip of playersEl.querySelectorAll(".chip")) chip.remove();
+function renderTable(state) {
+  const current = state.rounds.length - 1;
+
+  roundHeader.replaceChildren();
+  const corner = document.createElement("th");
+  corner.scope = "col";
+  corner.textContent = "Player";
+  roundHeader.append(corner);
+  state.rounds.forEach((_, index) => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = `R${index + 1}`;
+    th.setAttribute("aria-label", `Round ${index + 1}`);
+    if (index === current) th.classList.add("current");
+    roundHeader.append(th);
+  });
+
+  roundsEl.replaceChildren();
+  const totalsById = new Map(totals(state).map((entry) => [entry.id, entry.total]));
   for (const player of state.players) {
-    playersEl.insertBefore(chipFor(player), playerForm);
+    const tr = document.createElement("tr");
+    tr.append(playerCell(player, totalsById.get(player.id) ?? 0));
+
+    state.rounds.forEach((round, index) => {
+      const td = document.createElement("td");
+      if (index === current) td.classList.add("current");
+      td.append(cellFor(player, index, round[player.id] ?? 0));
+      tr.append(td);
+    });
+    roundsEl.append(tr);
   }
 }
 
-function chipFor(player) {
-  const chip = document.createElement("span");
-  chip.className = "chip";
+function playerCell(player, total) {
+  const th = document.createElement("th");
+  th.scope = "row";
+
+  const wrap = document.createElement("span");
+  wrap.className = "player";
 
   const name = document.createElement("button");
   name.type = "button";
-  name.className = "chip-name";
+  name.className = "player-name";
   name.textContent = player.name;
   name.setAttribute("aria-label", `Rename ${player.name}`);
   name.addEventListener("click", () => {
@@ -65,9 +95,13 @@ function chipFor(player) {
     apply(renamePlayer(history.state, player.id, next));
   });
 
+  const points = document.createElement("span");
+  points.className = "player-total";
+  points.textContent = String(total);
+
   const remove = document.createElement("button");
   remove.type = "button";
-  remove.className = "chip-remove";
+  remove.className = "player-remove";
   remove.textContent = "×";
   remove.setAttribute("aria-label", `Remove ${player.name}`);
   remove.addEventListener("click", () => {
@@ -77,49 +111,9 @@ function chipFor(player) {
     apply(removePlayer(history.state, player.id));
   });
 
-  chip.append(name, remove);
-  return chip;
-}
-
-function renderTable(state) {
-  playerHeader.replaceChildren();
-  const corner = document.createElement("th");
-  corner.scope = "col";
-  playerHeader.append(corner);
-  for (const player of state.players) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.textContent = player.name;
-    playerHeader.append(th);
-  }
-
-  roundsEl.replaceChildren();
-  state.rounds.forEach((round, index) => {
-    const tr = document.createElement("tr");
-    const th = document.createElement("th");
-    th.scope = "row";
-    th.textContent = `Round ${index + 1}`;
-    tr.append(th);
-    for (const player of state.players) {
-      const td = document.createElement("td");
-      td.append(cellFor(player, index, round[player.id] ?? 0));
-      tr.append(td);
-    }
-    roundsEl.append(tr);
-  });
-}
-
-function renderTotals(state) {
-  totalsEl.replaceChildren();
-  const label = document.createElement("th");
-  label.scope = "row";
-  label.textContent = "Total";
-  totalsEl.append(label);
-  for (const entry of totals(state)) {
-    const td = document.createElement("td");
-    td.textContent = String(entry.total);
-    totalsEl.append(td);
-  }
+  wrap.append(name, points, remove);
+  th.append(wrap);
+  return th;
 }
 
 function cellFor(player, roundIndex, points) {
@@ -152,6 +146,9 @@ function bindCell(cell, roundIndex, playerId) {
 
   cell.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // A new gesture means the click the long press suppressed has already
+    // come and gone; the next tap must count.
+    ignoreClickUntil = 0;
     originX = event.clientX;
     originY = event.clientY;
     timer = setTimeout(() => {
@@ -180,13 +177,14 @@ function bindCell(cell, roundIndex, playerId) {
 // --- changing the game ---------------------------------------------------
 
 function apply(nextState) {
+  if (nextState === history.state) return;
   history = commit(history, nextState);
   render();
   persist();
 }
 
 function persist() {
-  if (!saveState(storage(), history.state)) showBanner(STORAGE_WARNING);
+  if (!saveState(storage(), history.state)) showBanner(STORAGE_UNAVAILABLE);
 }
 
 function hasPoints(playerId) {
