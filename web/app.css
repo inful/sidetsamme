@@ -1,1 +1,249 @@
-/* The page styles live here. Task 3 fills them in. */
+/* The scorekeeper page.
+   Mobile-first: the scorekeeper may be holding a phone. */
+
+:root {
+  /* WCAG 2.5.8 wants 24x24; a fingertip wants 44x44 (WCAG 2.5.5). */
+  --target-size: 24px;
+  --line: color-mix(in oklab, CanvasText 18%, Canvas);
+  --surface: color-mix(in oklab, CanvasText 7%, Canvas);
+  --raise: color-mix(in oklab, CanvasText 14%, Canvas);
+  --warning: #b45309;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: CanvasText;
+  background: Canvas;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Controls */
+
+:where(button, input) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  font: inherit;
+}
+
+button {
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+}
+
+button:hover {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+button:active {
+  scale: 0.97;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+input {
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: Canvas;
+  color: inherit;
+}
+
+/* Header */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The storage warning */
+
+#banner {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid var(--warning);
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--warning) 14%, Canvas);
+}
+
+#banner[hidden] {
+  display: none;
+}
+
+/* The roster */
+
+#players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+#player-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.25rem 0.125rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.chip button {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  line-height: 1;
+}
+
+.chip button:hover {
+  background: var(--raise);
+}
+
+/* The score table */
+
+.table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  /* Bounded so the sticky header and the sticky totals are both on
+     screen while the rounds scroll. */
+  max-block-size: min(70vh, 40rem);
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: 0.25rem;
+  text-align: center;
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: Canvas;
+  border-block-end: 1px solid var(--line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+thead th:first-child {
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: Canvas;
+  border-inline-end: 1px solid var(--line);
+  padding-inline: 0.5rem;
+  text-align: start;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+tfoot td {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  background: Canvas;
+  border-block-start: 1px solid var(--line);
+  font-weight: 700;
+}
+
+tbody td {
+  border-inline-end: 1px solid var(--line);
+  width: 3.5rem;
+}
+
+/* A point cell */
+
+.cell {
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: transparent;
+}
+
+.cell[data-points]:not([data-points="0"]) {
+  background: var(--raise);
+  font-weight: 700;
+}
+
+#hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.empty {
+  margin: 0.5rem 0;
+  opacity: 0.75;
+}

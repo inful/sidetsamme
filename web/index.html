@@ -7,18 +7,40 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<h1>Sidetsamme</h1>
+<header>
+  <h1>Sidetsamme</h1>
+  <div>
+    <button id="undo" type="button">Undo</button>
+    <button id="new-game" type="button">New game</button>
+  </div>
+</header>
+
 <p id="banner" hidden></p>
-<div id="players"></div>
-<input id="player-name" type="text" autocomplete="off" placeholder="Add a player">
-<button id="add-player" type="button">Add</button>
-<table>
-  <tbody id="rounds"></tbody>
-  <tfoot><tr id="totals"></tr></tfoot>
-</table>
+
+<div id="players">
+  <form id="player-form">
+    <input id="player-name" type="text" autocomplete="off" placeholder="Add a player" aria-label="Player name">
+    <button id="add-player" type="submit">Add</button>
+  </form>
+</div>
+
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="score-caption">
+  <table>
+    <caption id="score-caption" class="visually-hidden">Points per round</caption>
+    <thead>
+      <tr id="player-header"></tr>
+    </thead>
+    <tbody id="rounds"></tbody>
+    <tfoot>
+      <tr id="totals"></tr>
+    </tfoot>
+  </table>
+</div>
+
 <button id="next-round" type="button">Next round</button>
-<button id="undo" type="button">Undo</button>
-<button id="new-game" type="button">New game</button>
+
+<p id="hint">Tap a box for +1. Hold a box to clear it. Undo fixes a mistake.</p>
+
 <script type="module" src="app.mjs"></script>
 </body>
 </html>
