@@ -52,12 +52,16 @@ function renderTable(state) {
   corner.scope = "col";
   corner.textContent = "Player";
   roundHeader.append(corner);
+  const totalHead = document.createElement("th");
+  totalHead.scope = "col";
+  totalHead.textContent = "Total";
+  roundHeader.append(totalHead);
+
   state.rounds.forEach((_, index) => {
     const th = document.createElement("th");
     th.scope = "col";
     th.textContent = `R${index + 1}`;
     th.setAttribute("aria-label", `Round ${index + 1}`);
-    if (index === current) th.classList.add("current");
     roundHeader.append(th);
   });
 
@@ -65,11 +69,18 @@ function renderTable(state) {
   const totalsById = new Map(totals(state).map((entry) => [entry.id, entry.total]));
   for (const player of state.players) {
     const tr = document.createElement("tr");
-    tr.append(playerCell(player, totalsById.get(player.id) ?? 0));
+    tr.append(playerCell(player));
+
+    const total = document.createElement("td");
+    total.className = "total";
+    const sum = String(totalsById.get(player.id) ?? 0);
+    total.textContent = sum;
+    total.setAttribute("aria-label", `${player.name}, total ${sum} points`);
+    tr.append(total);
 
     state.rounds.forEach((round, index) => {
       const td = document.createElement("td");
-      if (index === current) td.classList.add("current");
+      td.className = "round";
       td.append(cellFor(player, index, round[player.id] ?? 0));
       tr.append(td);
     });
@@ -77,7 +88,7 @@ function renderTable(state) {
   }
 }
 
-function playerCell(player, total) {
+function playerCell(player) {
   const th = document.createElement("th");
   th.scope = "row";
 
@@ -95,10 +106,6 @@ function playerCell(player, total) {
     apply(renamePlayer(history.state, player.id, next));
   });
 
-  const points = document.createElement("span");
-  points.className = "player-total";
-  points.textContent = String(total);
-
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "player-remove";
@@ -111,7 +118,7 @@ function playerCell(player, total) {
     apply(removePlayer(history.state, player.id));
   });
 
-  wrap.append(name, points, remove);
+  wrap.append(name, remove);
   th.append(wrap);
   return th;
 }
