@@ -120,9 +120,15 @@ hit, at any width. The transposed sheet shows all nine without a sideways
 scroll, and a sideways swipe over cells risks awarding a point by
 accident, because the swipe ends on a different cell.
 
-- **Players.** Each row carries the player's name (click it to rename),
-  their total, and a quiet × to take them off. Removing a player who has
-  points asks for confirmation first.
+- **Players.** Each row carries the player's name (click it to rename) and
+  a quiet × to take them off. Removing a player who has points asks for
+  confirmation first.
+- **Total.** Its own column, labelled, next to the names: the sum of
+  every round, always in view.
+- **Colour.** The round being scored is blue, the points are amber, and
+  the page follows the reader's light or dark theme — the system colours
+  only follow the OS once the scheme is declared. Every pair of colours
+  is checked against the page in both themes.
 - **Rounds.** One column per round, labelled R1, R2, … The round being
   scored is highlighted and pinned to the right edge, so it is always in
   view however many rounds have been played.

@@ -2,12 +2,27 @@
    Mobile-first: the scorekeeper may be holding a phone. */
 
 :root {
+  /* The page follows the reader's theme: the system colours below are
+     the browser's own, and they only follow the OS once the scheme is
+     declared. */
+  color-scheme: light dark;
+
   /* WCAG 2.5.8 wants 24x24; a fingertip wants 44x44 (WCAG 2.5.5). */
   --target-size: 24px;
-  --line: color-mix(in oklab, CanvasText 18%, Canvas);
+  --line: color-mix(in oklab, CanvasText 22%, Canvas);
   --surface: color-mix(in oklab, CanvasText 7%, Canvas);
   --raise: color-mix(in oklab, CanvasText 14%, Canvas);
   --warning: #b45309;
+
+  /* The round being scored is cool, the points are warm. */
+  --accent: light-dark(#1d4ed8, #93c5fd);
+  --accent-ink: light-dark(#ffffff, #0b1220);
+  --score: light-dark(#fcd34d, #fbbf24);
+  --score-ink: light-dark(#451a03, #1c1917);
+  --score-line: light-dark(#b45309, #d97706);
+  /* The edge of a box has to be visible against the page (WCAG 1.4.11),
+     so the cells get their own, stronger edge. */
+  --cell-line: color-mix(in oklab, CanvasText 45%, Canvas);
 }
 
 /* A touch laptop has a mouse as its primary pointer and a finger on the
@@ -195,15 +210,22 @@ thead th {
   white-space: nowrap;
 }
 
-/* The corner: the player column's head, pinned left and top. */
+/* The corner and the total's head: pinned left and top. */
 
 thead th:first-child {
   inset-inline-start: 0;
   z-index: 4;
-  inline-size: 8rem;
+  inline-size: 6rem;
   padding-inline: 0.5rem;
   text-align: start;
   color: color-mix(in oklab, CanvasText 70%, Canvas);
+}
+
+thead th:nth-child(2) {
+  inset-inline-start: 6rem;
+  z-index: 4;
+  color: var(--accent);
+  font-size: 0.8rem;
 }
 
 /* The player column: pinned to the left. */
@@ -212,13 +234,27 @@ tbody th {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  inline-size: 8rem;
+  inline-size: 6rem;
   padding-inline: 0.5rem;
   text-align: start;
   background: Canvas;
   border-inline-end: 1px solid var(--line);
   border-block-end: 1px solid var(--line);
   white-space: nowrap;
+}
+
+/* The total: pinned to the left, next to the name it belongs to. */
+
+tbody td.total {
+  position: sticky;
+  inset-inline-start: 6rem;
+  z-index: 1;
+  inline-size: 3.25rem;
+  background: Canvas;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .player {
@@ -239,10 +275,6 @@ tbody th {
   font-weight: 600;
 }
 
-.player-total {
-  font-weight: 700;
-}
-
 .player-remove {
   min-inline-size: 0;
   min-block-size: 0;
@@ -260,7 +292,7 @@ tbody th {
   opacity: 1;
 }
 
-tbody td {
+tbody td.round {
   /* The cell's 44 px tap target sets the row's height; the padding
      around it is what there is room for. */
   padding: 0.125rem 0.25rem;
@@ -271,20 +303,21 @@ tbody td {
 /* The round being scored: pinned to the right edge. */
 
 thead th:last-child,
-tbody td:last-child {
+tbody td.round:last-child {
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
-  background: var(--surface);
   border-inline-start: 1px solid var(--line);
+}
+
+tbody td.round:last-child {
+  background: color-mix(in oklab, var(--accent) 8%, Canvas);
 }
 
 thead th:last-child {
   z-index: 3;
-}
-
-thead th.current {
-  background: var(--raise);
+  color: var(--accent);
+  background: Canvas;
 }
 
 /* A point cell */
@@ -295,7 +328,9 @@ thead th.current {
   min-block-size: 44px;
   min-inline-size: 44px;
   padding: 0;
-  border: 1px solid var(--line);
+  /* A box that has no points still has to read as a box: its edge is
+     what says "this is a target". */
+  border: 1px solid var(--cell-line);
   border-radius: 0.375rem;
   background: transparent;
   /* A cell is tapped, not read: no text selection, no long-press menu,
@@ -306,7 +341,9 @@ thead th.current {
 }
 
 .cell[data-points]:not([data-points="0"]) {
-  background: var(--raise);
+  background: var(--score);
+  border-color: var(--score-line);
+  color: var(--score-ink);
   font-weight: 700;
 }
 
