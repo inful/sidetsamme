@@ -494,7 +494,7 @@ git commit -m "feat: add the game state logic with undo, totals and storage"
 | `#players` | div | one chip per player, plus the add-player form |
 | `#player-header` | tr | one th per player, holding the name |
 | `#rounds` | tbody | one tr per round, the first cell a th with the round number |
-| `.cell` | button | one point cell; holds the number |
+| `.cell` | button | one point cell; holds the number and carries `data-points="<n>"` |
 | `#totals` | tr | one td per player, holding the total |
 | `#undo` | button | undoes the last change |
 | `#new-game` | button | starts a new score, keeping the roster |
@@ -613,7 +613,7 @@ The behaviour, in full:
 - **Render.** One `render()` function redraws the player chips, the table header, the round rows and the totals from `history.state`. It is called after every change. Re-rendering replaces the rows' contents, not the whole table, so the scroll position is kept.
 - **Players.** `#player-form` submits: trim the name, ignore it when empty, `commit(addPlayer(...))`, then clear the input. Each chip shows the name and a `×`; the `×` removes the player after a `confirm()` when that player has points in any round. Clicking the name in the chip asks for the new name with `prompt()` and calls `renamePlayer`.
 - **Rounds.** `#next-round` commits `addRound`. The round label reads `Round N`, counting from 1.
-- **Cells.** Each cell is a `<button class="cell">`. A tap (`click`) commits `addPoint`. A long press (600 ms without moving more than 10 px) commits `clearCell` and suppresses the click that follows it. The cell's text is the number of points, and its accessible name is `<name>, round <n>, <n> points`.
+- **Cells.** Each cell is a `<button class="cell">` carrying `data-points="<n>"`. A tap (`click`) commits `addPoint`. A long press (600 ms without moving more than 10 px) commits `clearCell` and suppresses the click that follows it. The cell's text is the number of points, and its accessible name is `<name>, round <n>, <n> points`.
 - **Undo.** `#undo` commits nothing and instead sets the history to `undo(history)`.
 - **New game.** `#new-game` asks for confirmation (`confirm("Start a new game? The current scores are cleared.")`) and then commits `newGame(state)`, which keeps the roster.
 - **Empty state.** With no players, the table shows one empty round row and a line saying to add the players above.
