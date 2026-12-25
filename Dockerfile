@@ -1,0 +1,6 @@
+FROM scratch
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/sidetsamme /sidetsamme
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["/sidetsamme"]
