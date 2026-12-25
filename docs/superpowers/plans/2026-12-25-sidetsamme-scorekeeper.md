@@ -480,6 +480,12 @@ git commit -m "feat: add the game state logic with undo, totals and storage"
 
 ### Task 3: The page — layout and styles
 
+> **Amended 2026-12-25** after the phone review: the screen is one row per
+> player and one column per round, with the player column pinned left and
+> the round being scored pinned right. The spec's screen section carries
+> the measurements that forced it; the contract table below still names
+> the ids the code binds to.
+
 **Files:**
 - Modify: `web/index.html`
 - Create: `web/app.css`

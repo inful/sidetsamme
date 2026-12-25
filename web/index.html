@@ -24,22 +24,21 @@
   </form>
 </div>
 
+<h2 id="current-round">Round 1</h2>
+
 <div class="table-wrap" tabindex="0" role="region" aria-labelledby="score-caption">
   <table>
-    <caption id="score-caption" class="visually-hidden">Points per round</caption>
+    <caption id="score-caption" class="visually-hidden">Points per player, per round</caption>
     <thead>
-      <tr id="player-header"></tr>
+      <tr id="round-header"></tr>
     </thead>
     <tbody id="rounds"></tbody>
-    <tfoot>
-      <tr id="totals"></tr>
-    </tfoot>
   </table>
 </div>
 
 <button id="next-round" type="button">Next round</button>
 
-<p id="hint">Tap a box for +1. Hold a box to clear it. Undo fixes a mistake.</p>
+<p id="hint">Tap a box for +1. Hold a box to clear it. Undo fixes a mistake. Swipe the table sideways for earlier rounds.</p>
 
 <script type="module" src="app.mjs"></script>
 </body>

@@ -28,7 +28,7 @@ func TestIndexIsServed(t *testing.T) {
 		t.Fatalf("Content-Type = %q, want text/html", ct)
 	}
 	body := rec.Body.String()
-	for _, id := range []string{`id="players"`, `id="player-header"`, `id="rounds"`, `id="totals"`, `id="undo"`, `id="new-game"`, `id="next-round"`, `id="banner"`, `id="player-form"`, `id="player-name"`, `id="add-player"`, `id="hint"`} {
+	for _, id := range []string{`id="players"`, `id="round-header"`, `id="rounds"`, `id="current-round"`, `id="undo"`, `id="new-game"`, `id="next-round"`, `id="banner"`, `id="player-form"`, `id="player-name"`, `id="add-player"`, `id="hint"`, `class="table-wrap"`} {
 		if !strings.Contains(body, id) {
 			t.Errorf("index is missing %s", id)
 		}
