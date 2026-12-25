@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidetsamme</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<h1>Sidetsamme</h1>
+<p id="banner" hidden></p>
+<div id="players"></div>
+<input id="player-name" type="text" autocomplete="off" placeholder="Add a player">
+<button id="add-player" type="button">Add</button>
+<table>
+  <tbody id="rounds"></tbody>
+  <tfoot><tr id="totals"></tr></tfoot>
+</table>
+<button id="next-round" type="button">Next round</button>
+<button id="undo" type="button">Undo</button>
+<button id="new-game" type="button">New game</button>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
